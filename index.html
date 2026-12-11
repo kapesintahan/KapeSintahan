@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kape Sintahan — Digital Kiosk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <header role="banner" class="site-header">
+    <div class="header-container">
+      <div class="brand-row">
+        <button type="button" class="brand-lockup" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'HOME' })" aria-label="Kape Sintahan Home">
+          <span class="brand-title">KAPE SINTAHAN</span>
+          <span class="brand-subtitle">DIGITAL KIOSK</span>
+        </button>
+
+        <button type="button" class="hamburger-btn" id="hamburger-btn" onclick="toggleMobileMenu()" aria-label="Toggle Navigation">
+          ☰
+        </button>
+      </div>
+
+      <nav id="nav-menu" aria-label="Main Navigation">
+        <div class="nav-links-group">
+          <button type="button" class="nav-btn active" id="nav-btn-home" data-page="HOME" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'HOME' })">Home</button>
+          <button type="button" class="nav-btn" id="nav-btn-about" data-page="ABOUT" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'ABOUT' })">About</button>
+          <button type="button" class="nav-btn" data-page="MENU" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'MENU' })">Menu</button>
+          <button type="button" class="nav-btn nav-order-btn" id="nav-btn-order" data-page="ORDER" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'ORDER' })">
+            <span>Order</span>
+            <span id="nav-cart-count" class="nav-pill-count">0</span>
+          </button>
+          <button type="button" class="nav-btn hidden" id="nav-btn-profile" data-page="PROFILE" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'PROFILE' })">Profile</button>
+
+          <!-- Dynamic Admin Navigation Links -->
+          <button type="button" class="nav-btn hidden" id="nav-btn-kitchen" data-page="KITCHEN" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'KITCHEN' })">Kitchen Queue</button>
+          <button type="button" class="nav-btn hidden" id="nav-btn-admin" data-page="ADMIN" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'ADMIN' })">Order History</button>
+          <button type="button" class="nav-btn hidden" id="nav-btn-feedback" data-page="FEEDBACK" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'FEEDBACK' })">Feedback</button>
+          <button type="button" class="nav-btn hidden" id="nav-btn-dashboard" data-page="DASHBOARD" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'DASHBOARD' })">Dashboard &amp; QA</button>
+        </div>
+
+        <!-- Persona Role Bar -->
+        <div class="role-bar">
+          <div id="guest-auth-actions" class="auth-actions-inline">
+            <button type="button" class="auth-chip-btn" onclick="openAuthModal('login')">Sign In</button>
+            <button type="button" class="auth-chip-btn auth-signup-chip" onclick="openAuthModal('signup')">Sign Up</button>
+          </div>
+
+          <div id="auth-user-chip" class="auth-actions-inline hidden">
+            <span id="auth-user-label" class="auth-user-name"></span>
+            <button type="button" class="logout-chip-btn" onclick="logoutCustomer()">Sign Out</button>
+          </div>
+
+          <label for="role-select" class="sr-only">User Role</label>
+          <select id="role-select" onchange="switchUserRole(this.value)" aria-label="Switch User Role">
+            <option value="CUSTOMER" selected>Customer View</option>
+            <option value="ADMIN">Admin View</option>
+          </select>
+          <span id="role-badge" class="badge role-badge-pill">CUSTOMER</span>
+          <button type="button" id="admin-logout-btn" class="logout-chip-btn hidden" onclick="logoutAdmin()">Logout</button>
+        </div>
+  </header>
+
+  <main>
+    <!-- PAGE 1: HOME -->
+    <section id="page-home" class="page-content active">
+      <div class="hero-card">
+        <img src="images/header.jpg" alt="Kape Sintahan Hero Banner" class="banner" id="hero-image">
+        <div class="hero-gradient-overlay" aria-hidden="true"></div>
+        <div class="text-overlay">
+          <div class="hero-content">
+            <span class="hero-badge">Welcome to Kape Sintahan</span>
+            <h2 class="hero-heading">Crafted Coffee &amp; Freshly Baked Pastries</h2>
+            <p class="hero-description">Experience comfort in every cup. Warm brews, delightful pastries, and memories made daily.</p>
+            <div class="hero-cta-group">
+              <button type="button" class="primary-btn btn-lg" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'MENU' })">Explore Menu ➔</button>
+              <button type="button" class="secondary-glass-btn" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'ABOUT' })">Our Story</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: ABOUT -->
+    <section id="page-about" class="page-content">
+      <div class="about-wrapper">
+        <div class="about-hero">
+          <span class="about-subtitle">OUR STORY</span>
+          <h2 class="about-title">WHEN DREAMS MEET PASSION</h2>
+          <div class="about-divider"><span>☕</span></div>
+          <p class="about-intro">
+            At <strong>Kape Sintahan</strong>, we believe every memorable moment begins with warmth, comfort, and good conversation. Born out of passion for artisanal brews and heartfelt connections, our cafe is a haven where dreams are brewed and stories are shared.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-card">
+            <div class="about-card-icon">✨</div>
+            <h3>Puwede Nang Mangarap</h3>
+            <p>A quiet corner for your morning reflections, creative sparks, and quiet ambitions over freshly crafted coffee.</p>
+          </div>
+
+          <div class="about-card">
+            <div class="about-card-icon">🍃</div>
+            <h3>Cozy Comfort</h3>
+            <p>Every single cup is brewed with carefully selected coffee beans and paired with handcrafted pastries baked with love daily.</p>
+          </div>
+
+          <div class="about-card">
+            <div class="about-card-icon">🤎</div>
+            <h3>Warm Hospitality</h3>
+            <p>A cozy digital and physical retreat designed to feel like home, whether you're catching up with friends or taking a quiet pause.</p>
+          </div>
+        </div>
+
+        <div class="quote-card">
+          <blockquote class="quote-text">
+            “Sa bawat timpla ng kape, may kuwento ng pag-ibig at pangarap na naghihintay na maipahayag.”
+          </blockquote>
+          <span class="quote-author">— Kape Sintahan Family</span>
+        </div>
+        <div class="developers-section">
+          <div class="developers-header">
+            <span class="about-subtitle">BEHIND THE KIOSK</span>
+            <h3 class="developers-title">Meet the Developers</h3>
+            <p class="developers-subtitle">The team that crafted the Kape Sintahan digital ordering and store management experience.</p>
+          </div>
+
+          <div class="about-grid">
+            <div class="about-card dev-card">
+              <div class="about-card-icon">💻</div>
+              <h4>Danica Rodriguez</h4>
+              <span class="dev-role-badge">Frontend &amp; UX</span>
+              <p>Designed the kiosk interface, interactive menu browsing, and responsive layout.</p>
+            </div>
+
+            <div class="about-card dev-card">
+              <div class="about-card-icon">⚙️</div>
+              <h4>Shekinah Liwag</h4>
+              <span class="dev-role-badge">Backend &amp; Database</span>
+              <p>Built the PHP API endpoints, session handling, and MySQL order &amp; audit persistence.</p>
+            </div>
+
+            <div class="about-card dev-card">
+              <div class="about-card-icon">🧪</div>
+              <h4>Frances Abarle</h4>
+              <span class="dev-role-badge">Workflow &amp; QA</span>
+              <p>Implemented kitchen queue transitions, admin controls, metrics, and automated QA tests.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="store-info-grid">
+          <div class="store-info-card">
+            <h4>📍 Visit Us</h4>
+            <p>123 Anonas Street, Sta. Mesa, Manila City</p>
+          </div>
+          <div class="store-info-card">
+            <h4>⏰ Store Hours</h4>
+            <p>Monday – Sunday: 8:00 AM – 10:00 PM</p>
+          </div>
+          <div class="store-info-card">
+            <h4>💌 Connect With Us</h4>
+            <p>@kapesintahan • hello@kapesintahan.ph</p>
+          </div>
+        </div>
+
+        <div class="about-cta">
+          <p>Ready to experience comfort in every cup?</p>
+          <button type="button" class="primary-btn" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'MENU' })">Order Now ➔</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: MENU -->
+    <section id="page-menu" class="page-content">
+      <div class="menu-toolbar-card">
+        <div class="menu-header-row">
+          <div>
+            <span class="section-eyebrow">FRESHLY PREPARED</span>
+            <h2 class="page-heading">Kape Sintahan Menu</h2>
+          </div>
+
+          <div class="sort-dropdown-container">
+            <label for="sort-select">Sort by</label>
+            <select id="sort-select" class="sort-dropdown" onchange="dispatch({ type: 'SET_SORT_OPTION', payload: this.value })">
+              <option value="bestSeller">Best Sellers</option>
+              <option value="priceLowHigh">Price: Low to High</option>
+              <option value="priceHighLow">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="menu-controls">
+          <div class="search-input-wrapper">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="search" id="search-input" placeholder="Search drinks, pastries, rice bowls..." oninput="dispatch({ type: 'SET_SEARCH', payload: this.value })">
+          </div>
+          <button type="button" id="btn-fav-toggle" class="fav-filter-btn" onclick="dispatch({ type: 'TOGGLE_FAVORITES_ONLY' })">⭐ Favorites Only</button>
+        </div>
+
+        <div class="category-group" role="tablist" aria-label="Menu Categories">
+          <button type="button" class="cat-btn active" onclick="dispatch({ type: 'SET_CATEGORY', payload: 'ALL' })">All Menu</button>
+          <button type="button" class="cat-btn" onclick="dispatch({ type: 'SET_CATEGORY', payload: 'Food' })">Food</button>
+          <button type="button" class="cat-btn" onclick="dispatch({ type: 'SET_CATEGORY', payload: 'Pastries' })">Pastries</button>
+          <button type="button" class="cat-btn" onclick="dispatch({ type: 'SET_CATEGORY', payload: 'Drinks' })">Drinks</button>
+          <button type="button" class="cat-btn" onclick="dispatch({ type: 'SET_CATEGORY', payload: 'Desserts' })">Desserts</button>
+        </div>
+      </div>
+
+      <div id="menu-grid" class="menu-grid"></div>
+      <div id="pagination-controls" class="pagination-container"></div>
+
+      <button type="button" id="back-to-top-btn" class="back-to-top-btn" onclick="scrollToTop()" aria-label="Back to top">
+        ↑
+      </button>
+
+      <div id="view-orders-bar" class="view-orders-bar hidden">
+        <div class="bar-summary-info">
+          <span id="bar-items-count" class="bar-badge">0 items</span>
+          <strong id="bar-total-price">₱0.00</strong>
+        </div>
+        <button type="button" class="primary-btn" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'ORDER' })">Checkout ➔</button>
+      </div>
+    </section>
+
+    <!-- PAGE 4: ORDER & CHECKOUT -->
+    <section id="page-order" class="page-content">
+      <div class="section-header">
+        <span class="section-eyebrow">YOUR BAG</span>
+        <h2 class="page-heading">Checkout &amp; Order Details</h2>
+      </div>
+
+      <div class="order-layout">
+        <div class="order-form-section">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="customer-name">Customer Name <span class="req">*</span></label>
+              <input type="text" id="customer-name" class="modern-input" placeholder="Enter your name" oninput="dispatch({ type: 'SET_CUSTOMER_NAME', payload: this.value })" required>
+            </div>
+
+            <div class="form-group">
+              <label for="customer-phone">Phone Number <span class="req">*</span></label>
+              <input type="tel" id="customer-phone" class="modern-input" placeholder="09123456789" oninput="dispatch({ type: 'SET_CUSTOMER_PHONE', payload: this.value })" required>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="order-mode-select">1. Mode of Order</label>
+              <select id="order-mode-select" class="sort-dropdown" onchange="dispatch({ type: 'SET_ORDER_MODE', payload: this.value })">
+                <option value="Dine-in">Dine-in</option>
+                <option value="Takeout">Takeout</option>
+                <option value="Pick-up">Pick-up</option>
+                <option value="Delivery">Delivery</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="payment-method-select"><span id="payment-step-num">2</span>. Payment Method</label>
+              <select id="payment-method-select" class="sort-dropdown" onchange="dispatch({ type: 'SET_PAYMENT_METHOD', payload: this.value })">
+                <option value="Cash">Cash</option>
+                <option value="GCash">GCash</option>
+                <option value="QRPH">QRPH</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="delivery-address-group" class="form-group hidden">
+            <label for="delivery-address-input">Delivery Address <span class="req">*</span></label>
+            <textarea id="delivery-address-input" rows="2" class="modern-input" placeholder="Street, building, landmark, barangay, city..." oninput="dispatch({ type: 'SET_DELIVERY_ADDRESS', payload: this.value })"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="customer-note-input">Special Instructions (Optional)</label>
+            <textarea id="customer-note-input" rows="2" class="modern-input" placeholder="E.g., Less ice, oat milk swap, extra utensils..." oninput="dispatch({ type: 'SET_CUSTOMER_NOTE', payload: this.value })"></textarea>
+          </div>
+
+          <button type="button" id="btn-place-order" class="primary-btn place-order-btn" onclick="dispatch({ type: 'PLACE_ORDER' })">Place Order</button>
+        </div>
+
+        <div class="order-summary-section">
+          <div class="summary-header">
+            <h3>Order Summary</h3>
+            <button type="button" class="text-link-btn" onclick="dispatch({ type: 'NAVIGATE_TO', payload: 'MENU' })">+ Add more items</button>
+          </div>
+          <div id="cart-items-list" class="cart-items-list"></div>
+          <div class="cart-total-box">
+            <span>Total Amount</span>
+            <strong id="cart-total-amount" class="total-highlight">₱0.00</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: USER PROFILE (CUSTOMER) -->
+    <section id="page-profile" class="page-content">
+      <div class="section-header">
+        <span class="section-eyebrow">MY ACCOUNT</span>
+        <h2 class="page-heading">User Profile</h2>
+        <p class="section-subtitle">Manage your personal details and view your Kape Sintahan order history.</p>
+      </div>
+
+      <!-- Guest Prompt (shown if not signed in) -->
+      <div id="profile-guest-card" class="about-hero hidden" style="max-width: 540px; margin: 0 auto;">
+        <div class="about-card-icon">☕</div>
+        <h3 style="font-family: 'Playfair Display', serif; color: var(--espresso-dark); margin-bottom: 8px;">Sign in to view your profile</h3>
+        <p style="color: #66554C; margin-bottom: 18px;">Create an account or sign in to save your contact details and track your orders.</p>
+        <div class="hero-cta-group">
+          <button type="button" class="primary-btn" onclick="openAuthModal('login')">Sign In</button>
+          <button type="button" class="secondary-outline-btn" onclick="openAuthModal('signup')">Sign Up</button>
+        </div>
+      </div>
+
+      <!-- Logged-in Profile Layout -->
+      <div id="profile-authenticated-view" class="order-layout hidden">
+        <!-- Left Card: Profile Details & Edit Form -->
+        <div class="order-form-section">
+          <div class="profile-banner-row">
+            <div class="profile-avatar-circle" id="profile-avatar-initial">U</div>
+            <div>
+              <h3 id="profile-display-name" style="font-family: 'Playfair Display', serif; color: var(--espresso-dark); margin: 0;">Customer Name</h3>
+              <span id="profile-display-meta" style="font-size: 0.84rem; color: var(--espresso-warm);">@username • USR-000</span>
+            </div>
+          </div>
+
+          <form id="profile-update-form" onsubmit="submitProfileUpdate(event)" style="margin-top: 18px;">
+            <div class="form-group">
+              <label for="profile-fullname-input">Full Name <span class="req">*</span></label>
+              <input type="text" id="profile-fullname-input" class="modern-input" required>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="profile-username-input">Username</label>
+                <input type="text" id="profile-username-input" class="modern-input" disabled style="background:#F6F1EC; color:#7c6b61;">
+              </div>
+
+              <div class="form-group">
+                <label for="profile-phone-input">Phone Number</label>
+                <input type="tel" id="profile-phone-input" class="modern-input" placeholder="09123456789">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="profile-email-input">Email Address</label>
+              <input type="email" id="profile-email-input" class="modern-input" placeholder="you@example.com">
+            </div>
+
+            <button type="submit" class="primary-btn place-order-btn">Save Profile Changes</button>
+          </form>
+        </div>
+
+        <!-- Right Card: Customer's Own Orders -->
+        <div class="order-summary-section">
+          <div class="summary-header">
+            <h3>My Recent Orders</h3>
+            <span id="profile-orders-count" class="badge status-confirmed">0 Orders</span>
+          </div>
+          <div id="profile-orders-list" class="profile-orders-list">
+            <p class="empty-msg">You haven't placed any orders yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: KITCHEN QUEUE WORKFLOW (ADMIN) -->
+    <section id="page-kitchen" class="page-content">
+      <div class="section-header">
+        <span class="section-eyebrow">LIVE OPERATIONS</span>
+        <h2 class="page-heading">Kitchen Orders Queue</h2>
+        <p class="section-subtitle">Advance active orders through preparation stages in real time.</p>
+      </div>
+      <div id="kitchen-orders-list" class="orders-grid"></div>
+    </section>
+
+    <!-- PAGE 6: ORDER HISTORY TABLE (ADMIN) -->
+    <section id="page-admin" class="page-content">
+      <div class="section-header">
+        <span class="section-eyebrow">STORE ADMINISTRATION</span>
+        <h2 class="page-heading">Customer Order History</h2>
+      </div>
+
+      <div class="admin-toolbar">
+        <input
+          type="search"
+          id="admin-order-search"
+          class="modern-input"
+          style="flex: 1; min-width: 220px;"
+          placeholder="Search order ID, customer, item, mode, or status..."
+          oninput="setAdminOrderSearch(this.value)"
+        >
+        <select
+          id="admin-order-status-filter"
+          class="sort-dropdown"
+          style="width: auto; min-width: 175px;"
+          aria-label="Filter orders by status"
+          onchange="setAdminOrderStatusFilter(this.value)"
+        >
+          <option value="ALL">All Statuses</option>
+          <option value="PENDING">Pending</option>
+          <option value="CONFIRMED">Confirmed</option>
+          <option value="PREPARING">Preparing</option>
+          <option value="READY">Ready</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
+        <select
+          id="admin-order-sort"
+          class="sort-dropdown"
+          style="width: auto; min-width: 185px;"
+          aria-label="Sort order history"
+          onchange="setAdminOrderSort(this.value)"
+        >
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="totalHighLow">Total: High to Low</option>
+          <option value="totalLowHigh">Total: Low to High</option>
+          <option value="customerAZ">Customer: A to Z</option>
+          <option value="customerZA">Customer: Z to A</option>
+        </select>
+      </div>
+
+      <div class="table-container">
+        <table class="admin-orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Items Ordered</th>
+              <th>Total</th>
+              <th>Mode</th>
+              <th>Status</th>
+              <th>Time</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-pending-orders-body"></tbody>
+        </table>
+      </div>
+
+      <div id="admin-order-pagination" class="pagination-container"></div>
+    </section>
+
+    <!-- PAGE: CUSTOMER FEEDBACK (ADMIN) -->
+    <section id="page-feedback" class="page-content">
+      <div class="section-header">
+        <span class="section-eyebrow">CUSTOMER VOICE</span>
+        <h2 class="page-heading">Feedback &amp; Support Inbox</h2>
+        <p class="section-subtitle">Messages and suggestions submitted by customers.</p>
+      </div>
+
+      <div class="table-container">
+        <table class="admin-orders-table">
+          <thead>
+            <tr>
+              <th>Date / Time</th>
+              <th>Topic</th>
+              <th>Customer Name</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody id="admin-feedback-body">
+            <tr>
+              <td colspan="4" class="empty-table-msg">No feedback submitted yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PAGE 7: DASHBOARD METRICS, PERSISTENCE & QA -->
+    <section id="page-dashboard" class="page-content">
+      <div class="section-header">
+        <span class="section-eyebrow">ANALYTICS &amp; SYSTEM HEALTH</span>
+        <h2 class="page-heading">Metrics, Persistence &amp; QA</h2>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Total Orders</div>
+          <div class="metric-value" id="kpi-total-orders">0</div>
+          <small class="metric-sub">All-time recorded</small>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Total Revenue</div>
+          <div class="metric-value" id="kpi-total-revenue">₱0.00</div>
+          <small class="metric-sub">Gross sales total</small>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Completion Rate</div>
+          <div class="metric-value" id="kpi-completion-rate">0.0%</div>
+          <small class="metric-sub">Completed vs total orders</small>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Avg Order Value</div>
+          <div class="metric-value" id="kpi-avg-order-value">₱0.00</div>
+          <small class="metric-sub">Average per order</small>
+        </div>
+      </div>
+
+      <!-- Visual Summaries -->
+      <div class="analytics-row">
+        <div class="analytics-card">
+          <h3>Order Status Breakdown</h3>
+          <div id="status-distribution-bars" class="bars-container"></div>
+        </div>
+        <div class="analytics-card">
+          <h3>Order Modes Breakdown</h3>
+          <div id="mode-distribution-bars" class="bars-container"></div>
+        </div>
+      </div>
+
+      <!-- Persistence & Audit Management -->
+      <div class="qa-section" style="margin-bottom: 1.25rem;">
+        <h3>Persistence &amp; Audit Management</h3>
+        <p class="section-subtitle" style="margin-bottom: 1rem;">Export or import JSON state backups, reset storage, and inspect system audit logs.</p>
+        <div class="btn-cluster">
+          <button type="button" class="primary-btn" onclick="exportDataJSON()">Export JSON</button>
+          <label class="secondary-outline-btn" style="cursor: pointer; margin: 0;">
+            Import JSON <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importDataJSON(event)">
+          </label>
+          <button type="button" class="btn-danger" onclick="resetDataStorage()">Reset Storage</button>
+        </div>
+
+        <details class="history-log audit-box">
+          <summary>System Audit Trail Log (<span id="audit-count">0</span> entries)</summary>
+          <div class="audit-scroll-area">
+            <ul id="audit-log-list">
+              <li><em>No audit actions recorded yet.</em></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      <!-- Automated QA Test Suite -->
+      <div class="qa-section">
+        <div class="qa-header">
+          <div>
+            <h3>Automated QA &amp; Persistence Test Suite</h3>
+            <p class="section-subtitle">Verify Functionality, Responsiveness, Accessibility, Validation, Resilience, and Code Quality.</p>
+          </div>
+          <button type="button" class="primary-btn" onclick="runAutomatedQASuite()">Run QA Tests</button>
+        </div>
+
+        <div class="qa-score-box">
+          <div>
+            <div class="qa-score-label">Weighted Quality Score (Q)</div>
+            <small>Formula: Q = 0.30F + 0.20R + 0.20A + 0.15V + 0.15C</small>
+          </div>
+          <div class="qa-score-value" id="qa-quality-score">--%</div>
+        </div>
+
+        <div class="table-container" style="margin-top: 1rem;">
+          <table class="admin-orders-table">
+            <thead>
+              <tr>
+                <th>Test ID</th>
+                <th>Dimension</th>
+                <th>Test Name / Target</th>
+                <th>Expected Result</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="qa-test-results-body">
+              <tr>
+                <td colspan="5" class="empty-table-msg">Click "Run QA Tests" to evaluate system health.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DIGITAL PAYMENT MODAL -->
+  <div id="payment-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="qr-payment-title">
+    <div class="modal-content payment-modal-content">
+      <div class="modal-header-centered">
+        <h3 id="qr-payment-title">Scan to Pay</h3>
+        <p class="amount-pill">Amount Due: <strong id="qr-amount-display">₱0.00</strong></p>
+      </div>
+
+      <div class="qr-frame">
+        <img id="qr-code-img" src="images/gcash.png" alt="Payment QR Code" class="qr-code-img">
+      </div>
+
+      <form class="payment-form" onsubmit="event.preventDefault(); confirmPayment();">
+        <label class="checkbox-card" for="pay-checkbox">
+          <input type="checkbox" id="pay-checkbox" required>
+          <span><strong>I have completed the payment</strong></span>
+        </label>
+
+        <div class="form-group">
+          <label for="pay-acc-number">Account / Mobile Number Used <span class="req">*</span></label>
+          <input type="text" id="pay-acc-number" class="modern-input" placeholder="09XXXXXXXXX">
+        </div>
+
+        <div class="form-group">
+          <label for="pay-ref-number">Reference Number <span class="req">*</span></label>
+          <input type="text" id="pay-ref-number" class="modern-input" placeholder="Enter reference number">
+        </div>
+
+        <div class="modal-action-row">
+          <button type="button" class="secondary-outline-btn" style="flex: 1;" onclick="closePaymentModal()">Cancel</button>
+          <button type="submit" class="primary-btn" style="flex: 2;">Confirm Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div id="receipt-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+    <div class="modal-content receipt-box">
+      <div class="receipt-header">
+        <div class="receipt-check-badge" aria-hidden="true">✓</div>
+        <h2 id="receipt-title">Kape Sintahan</h2>
+        <p class="receipt-tag">OFFICIAL E-RECEIPT</p>
+        <p style="font-size: 0.9rem; color: #55443B;">Thank you for your order!</p>
+        <small id="receipt-date" style="color: #7c6b61;"></small>
+      </div>
+
+      <div class="receipt-divider"></div>
+
+      <div class="receipt-details">
+        <div class="receipt-meta-row"><span>Name</span><strong id="receipt-name"></strong></div>
+        <div class="receipt-meta-row"><span>Contact</span><strong id="receipt-contact"></strong></div>
+        <div class="receipt-meta-row"><span>Order Mode</span><strong id="receipt-mode"></strong></div>
+        <div id="receipt-address-container" class="receipt-meta-row hidden"><span>Address</span><strong id="receipt-address"></strong></div>
+        <div class="receipt-meta-row"><span>Payment</span><strong id="receipt-payment"></strong></div>
+
+        <div id="receipt-reference-container" class="receipt-ref-box hidden">
+          <div class="receipt-meta-row"><span>Account #</span><strong id="receipt-account-num"></strong></div>
+          <div class="receipt-meta-row" style="margin-bottom:0;"><span>Reference #</span><strong id="receipt-ref-num"></strong></div>
+        </div>
+
+        <div id="receipt-note-container" class="receipt-note-box hidden">
+          <strong>Note:</strong> <span id="receipt-note"></span>
+        </div>
+      </div>
+
+      <div class="receipt-divider"></div>
+
+      <h4 class="receipt-items-heading">Items Ordered</h4>
+      <div id="receipt-items-list"></div>
+
+      <div class="receipt-divider"></div>
+
+      <div class="receipt-total">
+        <strong>Total Paid</strong>
+        <strong id="receipt-total-amount">₱0.00</strong>
+      </div>
+
+      <button type="button" class="primary-btn back-home-btn" onclick="dispatch({ type: 'CLEAR_CART_AND_HOME' })">Done &amp; Back to Home</button>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div id="admin-login-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="admin-login-title">
+    <div class="modal-content" style="max-width: 380px;">
+      <h3 id="admin-login-title" style="margin-bottom: 14px; color: #3A2518; font-family: 'Playfair Display', serif;">Admin Sign In</h3>
+      <form id="admin-login-form" onsubmit="submitAdminLogin(event)">
+        <div class="form-group">
+          <label for="admin-login-username">Username</label>
+          <input type="text" id="admin-login-username" class="modern-input" placeholder="admin" required>
+        </div>
+        <div class="form-group">
+          <label for="admin-login-password">Password</label>
+          <input type="password" id="admin-login-password" class="modern-input" placeholder="••••••••" required>
+        </div>
+        <div class="modal-action-row">
+          <button type="button" class="secondary-outline-btn" style="flex: 1;" onclick="cancelAdminLogin()">Cancel</button>
+          <button type="submit" class="primary-btn" style="flex: 1;">Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN EDIT ORDER MODAL -->
+  <div id="edit-order-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="edit-order-title">
+    <div class="modal-content" style="max-width: 400px;">
+      <h3 id="edit-order-title" style="margin-bottom: 4px; color: #3A2518; font-family: 'Playfair Display', serif;">Edit Order <span id="edit-order-id-label"></span></h3>
+      <p class="section-subtitle" style="margin-bottom: 14px;">Update customer details or order mode.</p>
+      <form id="edit-order-form" onsubmit="submitEditOrderForm(event)">
+        <input type="hidden" id="edit-order-id">
+        <div class="form-group">
+          <label for="edit-order-customer">Customer Name</label>
+          <input type="text" id="edit-order-customer" class="modern-input" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-order-mode">Order Mode</label>
+          <select id="edit-order-mode" class="sort-dropdown">
+            <option value="Dine-in">Dine-in</option>
+            <option value="Takeout">Takeout</option>
+            <option value="Pick-up">Pick-up</option>
+            <option value="Delivery">Delivery</option>
+          </select>
+        </div>
+        <div class="modal-action-row">
+          <button type="button" class="secondary-outline-btn" style="flex: 1;" onclick="closeEditOrderModal()">Cancel</button>
+          <button type="submit" class="primary-btn" style="flex: 1;">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FEEDBACK FAB & MODAL -->
+  <button type="button" id="feedback-fab" class="feedback-fab" onclick="openFeedbackModal()">
+    ⋆˚𝜗𝜚˚⋆ Feedback &amp; Support
+  </button>
+
+  <div id="feedback-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title">
+    <div class="modal-content feedback-modal-box">
+      <div class="feedback-header">
+        <h3 id="feedback-modal-title">Feedback &amp; Support</h3>
+        <button type="button" class="close-feedback-btn" onclick="closeFeedbackModal()" aria-label="Close Feedback Modal">&times;</button>
+      </div>
+      <p class="feedback-subtext">Have a question, concern, or suggestion about your Kape Sintahan order?</p>
+
+      <form id="feedback-form" onsubmit="submitFeedback(event)">
+        <div class="form-group">
+          <label for="feedback-type">Topic</label>
+          <select id="feedback-type" required>
+            <option value="Feedback">General Feedback / Suggestion</option>
+            <option value="Order Support">Order Support / Issue</option>
+            <option value="Kiosk Bug">Kiosk Technical Issue</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="feedback-name">Your Name (Optional)</label>
+          <input type="text" id="feedback-name" placeholder="e.g., Juan Dela Cruz">
+        </div>
+
+        <div class="form-group">
+          <label for="feedback-message">Message <span class="req">*</span></label>
+          <textarea id="feedback-message" rows="4" placeholder="Tell us how we can help..." required></textarea>
+        </div>
+
+        <div class="feedback-actions">
+          <button type="button" class="feedback-cancel-btn" onclick="closeFeedbackModal()">Cancel</button>
+          <button type="submit" class="feedback-submit-btn">Send Message</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CUSTOMER SIGN IN & SIGN UP MODAL -->
+  <div id="auth-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-content" style="max-width: 420px;">
+      <div class="modal-header-centered" style="margin-bottom: 14px;">
+        <h3 id="auth-modal-title">Customer Account</h3>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tab-login-btn" class="auth-tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+        <button type="button" id="tab-signup-btn" class="auth-tab-btn" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- SIGN IN FORM -->
+      <form id="customer-login-form" onsubmit="submitCustomerLogin(event)">
+        <div class="form-group">
+          <label for="customer-login-username">Username <span class="req">*</span></label>
+          <input type="text" id="customer-login-username" class="modern-input" placeholder="Enter your username" required>
+        </div>
+        <div class="form-group">
+          <label for="customer-login-password">Password <span class="req">*</span></label>
+          <input type="password" id="customer-login-password" class="modern-input" placeholder="Enter your password" required>
+        </div>
+        <div class="modal-action-row">
+          <button type="button" class="secondary-outline-btn" style="flex: 1;" onclick="closeAuthModal()">Cancel</button>
+          <button type="submit" class="primary-btn" style="flex: 1;">Sign In</button>
+        </div>
+      </form>
+
+      <!-- SIGN UP FORM -->
+      <form id="customer-signup-form" class="hidden" onsubmit="submitCustomerSignup(event)">
+        <div class="form-group">
+          <label for="signup-name">Full Name <span class="req">*</span></label>
+          <input type="text" id="signup-name" class="modern-input" placeholder="Juan Dela Cruz" required>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="signup-username">Username <span class="req">*</span></label>
+            <input type="text" id="signup-username" class="modern-input" placeholder="juandc" required>
+          </div>
+          <div class="form-group">
+            <label for="signup-phone">Phone Number</label>
+            <input type="tel" id="signup-phone" class="modern-input" placeholder="09123456789">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="signup-email">Email (Optional)</label>
+          <input type="email" id="signup-email" class="modern-input" placeholder="juan@example.com">
+        </div>
+        <div class="form-group">
+          <label for="signup-password">Password <span class="req">*</span></label>
+          <input type="password" id="signup-password" class="modern-input" minlength="6" placeholder="At least 6 characters" required>
+        </div>
+        <div class="modal-action-row">
+          <button type="button" class="secondary-outline-btn" style="flex: 1;" onclick="closeAuthModal()">Cancel</button>
+          <button type="submit" class="primary-btn" style="flex: 1;">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
